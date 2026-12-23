@@ -99,8 +99,6 @@ git clone https://github.com/rubleiura/arch-ru && cd arch-ru
 | `Arch BIOS.txt` | BIOS/Legacy (GPT) | GRUB + grub-btrfs | ❌ | ❌ | раздел на диске + zram | ❌ |
 | `BTRFS LVM LUKS UEFI.txt` | UEFI (GPT) | GRUB + grub-btrfs | ✅ LUKS2 | ✅ | том LVM + zram | ❌ |
 | `BTRFS LVM LUKS BIOS.txt` | BIOS/Legacy (GPT) | GRUB + grub-btrfs | ✅ LUKS2 | ✅ | том LVM + zram | ❌ |
-| `BTRFS UKI Secure Boot UEFI.txt` | UEFI (GPT) | systemd-boot + UKI | ❌ | ❌ | раздел на диске + zram | ✅ sbctl |
-| `BTRFS LUKS2 UKI SecureBoot UEFI.txt` | UEFI (GPT) | systemd-boot + UKI | ✅ LUKS2 (корень и swap-файл) | ❌ | файл внутри LUKS + zram | ✅ sbctl |
 | `POST-INSTALL Arch Linux.txt` | любая | любой | любое | любое | — | — |
 
 **Кому какой:**
@@ -130,8 +128,6 @@ git clone https://github.com/rubleiura/arch-ru && cd arch-ru
 | `Arch BIOS.txt` | BIOS Boot, 4 МБ (`ef02`) | Root Btrfs (`8300`) | Swap, 4G (`8200`) |
 | `BTRFS LVM LUKS UEFI.txt` | ESP, 1024 МБ (`ef00`) | LUKS2 → LVM, всё место | — |
 | `BTRFS LVM LUKS BIOS.txt` | BIOS Boot, 4 МБ (`ef02`) | `/boot`, ext4, 1 ГБ | LUKS2 → LVM, всё место (`8309`) |
-| `BTRFS UKI Secure Boot UEFI.txt` | ESP, 1024 МБ (`ef00`) | Root Btrfs, всё место минус 4G (`8300`) | Swap, 4G (`8200`) |
-| `BTRFS LUKS2 UKI SecureBoot UEFI.txt` | ESP, 1024 МБ (`ef00`) | LUKS2 → Root Btrfs, всё место (`8309`) | — (swap — файл `/swap/swapfile` внутри контейнера) |
 
 > 📏 **Запас места на ESP.** 1024 МБ хватает для штатного набора. Если планируете держать несколько ядер и старые снимки (а в UKI-макетах на ESP живут сам UKI-образ, а после `БЛОКА 13A` ещё и `vmlinuz` с `initramfs` для записей-снимков), увеличьте раздел до 2048 МБ: в `БЛОКЕ 5` замените `-n 1::+1024M` на `-n 1::+2048M`, а размер root-раздела пересчитайте.
 
@@ -189,8 +185,6 @@ git clone https://github.com/rubleiura/arch-ru && cd arch-ru
 | `Arch BIOS.txt` | BIOS Boot | Root | Swap |
 | `BTRFS LVM LUKS UEFI.txt` | ESP | LUKS/LVM | — |
 | `BTRFS LVM LUKS BIOS.txt` | BIOS Boot | `/boot` (ext4) | LUKS/LVM |
-| `BTRFS UKI Secure Boot UEFI.txt` | ESP | Root | — |
-| `BTRFS LUKS2 UKI SecureBoot UEFI.txt` | ESP | Root (LUKS2) | — |
 
 > 📌 **Правило безопасности:** Не заменяйте `sda1/sda2/sda3` до выполнения Блока 5! Ошибка здесь приведёт к форматированию несуществующих разделов и остановке установки.
 
