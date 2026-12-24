@@ -458,7 +458,7 @@ sgdisk -Z /dev/sdx
 # #------------------------------------------------------------------------------
 # Создание новой таблицы разделов GPT с выравниванием 2048 секторов.
 sgdisk -a 2048 -o /dev/sdx
-# 📦 РАЗДЕЛ 1: EFI System Partition (ESP) — 1024 МБ, тип ef00
+# 📦 РАЗДЕЛ 1: EFI System Partition (ESP) — 512 МБ, тип ef00
 sgdisk -n 1::+512M --typecode=1:ef00 --change-name=1:"EFI System Partition" /dev/sdx
 # 📦 РАЗДЕЛ 2: Root — всё место минус 4G для swap, тип 8300
 sgdisk -n 2::-4G --typecode=2:8300 --change-name=2:"Root Arch Linux" /dev/sdx
@@ -469,7 +469,7 @@ echo "${CB}╔══════════════════════
 echo "${CB}║${TB}               ТАБЛИЦА РАЗДЕЛОВ (FDISK)                                   ${CN}${CB}║${CN}"
 echo "${CB}╟──────────────────────────────────────────────────────────────────────────╢${CN}"
 echo "${CB}║${CW}  Ожидается: Disklabel type: gpt и ТРИ раздела:                           ${CN}${CB}║${CN}"
-echo "${CB}║${CW}  sda1 — 1024M, тип ef00 (EFI System Partition);                          ${CN}${CB}║${CN}"
+echo "${CB}║${CW}  sda1 — 512M, тип ef00 (EFI System Partition);                           ${CN}${CB}║${CN}"
 echo "${CB}║${CW}  sda2 — всё место минус 4G, тип 8300 (Root);                             ${CN}${CB}║${CN}"
 echo "${CB}║${CW}  sda3 — 4G, тип 8200 (Swap).                                             ${CN}${CB}║${CN}"
 echo "${CB}║${CW}  Два раздела вместо трёх означают, что разметка шла по чужой схеме:      ${CN}${CB}║${CN}"
@@ -489,7 +489,7 @@ lsblk -a /dev/sdx
 echo "${CG}╔══════════════════════════════════════════════════════════════════════════╗${CN}"
 echo "${CG}║${TG} БЛОК 5 ЗАВЕРШЁН — РАЗМЕТКА ДИСКА (GPT + UEFI)                            ${CN}${CG}║${CN}"
 echo "${CG}╟──────────────────────────────────────────────────────────────────────────╢${CN}"
-echo "${CG}║${CW}  Что сделано: диск очищен от старых таблиц, созданы sda1 (ESP, 1024 МБ,  ${CN}${CG}║${CN}"
+echo "${CG}║${CW}  Что сделано: диск очищен от старых таблиц, созданы sda1 (ESP, 512 МБ,   ${CN}${CG}║${CN}"
 echo "${CG}║${CW}  ef00), sda2 (Root, 8300) и sda3 (Swap, 8200).                           ${CN}${CG}║${CN}"
 echo "${CG}║${CW}  Swap РЕАЛЬНЫЙ, на диске: через него работает гибернация (resume=UUID=…  ${CN}${CG}║${CN}"
 echo "${CG}║${CW}  в БЛОКЕ 12). В UKI-эталонах семейства swap живёт в zram — там схема и   ${CN}${CG}║${CN}"
