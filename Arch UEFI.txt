@@ -691,6 +691,7 @@ clear
 # #------------------------------------------------------------------------------
 # 📋 Добавление опции defaults к подтомам Btrfs.
 sed -i "s/\S*subvol=\(\S*\)/subvol=\1,defaults/g"  /etc/fstab
+sed -i '\|[[:space:]]/boot[[:space:]]|{s|fmask=[0-9]*|fmask=0177|; s|dmask=[0-9]*|dmask=0077|}' /etc/fstab
 # #------------------------------------------------------------------------------
 # НАСТРОЙКА PACMAN
 # #------------------------------------------------------------------------------
@@ -993,7 +994,7 @@ printf '[Daemon]\nTheme=bgrt\nShowDelay=0\n' > /etc/plymouth/plymouthd.conf
 # УСТАНОВКА GRUB
 # #------------------------------------------------------------------------------
 # 📋 Установка GRUB на EFI раздел
-grub-install --target=x86_64-efi --efi-directory=/boot --bootloader-id=G"Grub Arch Linux" --removable
+grub-install --target=x86_64-efi --efi-directory=/boot --bootloader-id="Grub Arch Linux" --removable
 # #------------------------------------------------------------------------------
 # НАСТРОЙКА ПАРАМЕТРОВ ЯДРА (GRUB)
 # #------------------------------------------------------------------------------
