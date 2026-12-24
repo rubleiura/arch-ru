@@ -106,15 +106,7 @@ git clone https://github.com/rubleiura/arch-ru && cd arch-ru
 - `Arch UEFI.txt` — **лучший старт для новичков**: современное оборудование, минимум шагов.
 - `Arch BIOS.txt` — старые ПК и legacy-загрузка; нужен раздел BIOS Boot (`ef02`).
 - `BTRFS LVM LUKS UEFI.txt` и `BTRFS LVM LUKS BIOS.txt` — максимальная безопасность на GRUB: пароль при каждой загрузке, гибкое управление томами, есть гибернация. BIOS-редакция требует отдельный незашифрованный `/boot` (ext4).
-- `BTRFS UKI Secure Boot UEFI.txt` — 🔐 проверяемая цепочка загрузки: systemd-boot + единый образ ядра (UKI), свои ключи Secure Boot через `sbctl`.
-- `BTRFS LUKS2 UKI SecureBoot UEFI.txt` — 🔐 максимум защиты: шифрованный корень + Secure Boot. Дополнительно: обязательный шаг `cryptsetup luksHeaderBackup` на внешний носитель в `БЛОКЕ 20` и `БЛОК 19` аварийного восстановления с live-ISO. Swap — зашифрованный файл `/swap/swapfile` внутри контейнера (подтом `@swap`, редакции `luks-v1.5`+): снимок гибернации защищён LUKS, при пробуждении запрашивается пароль.
 - `POST-INSTALL Arch Linux.txt` — 📦 выполняется **строго после** первой загрузки в новую систему.
-
-> 🔀 **Два семейства макетов.** Файлы `Arch …` и `BTRFS LVM LUKS …` построены на **GRUB**; файлы `BTRFS … UKI …` — на **systemd-boot + UKI** и **sbctl**. Это не версии одного макета, а разные загрузочные стеки: GRUB проще, UKI + Secure Boot — проверяемая цепочка загрузки и подписанные параметры ядра. Swap и гибернация есть в обоих семействах: реальный swap-раздел/том + zram (приоритет 100), `resume=UUID=…` в параметрах ядра (в UKI-ветке параметр зашит в подписанный образ и правится только через пересборку + переподпись). В шифрованных редакциях swap тоже внутри контейнера: в GRUB LVM+LUKS — том LVM, в LUKS2 UKI (`luks-v1.5`) — файл на подтоме `@swap`; снимок гибернации защищён LUKS, а при пробуждении запрашивается пароль.
->
-> ⚠️ **Secure Boot и GRUB.** GRUB из Arch не подписан, а его модули грузятся с диска непроверяемыми, поэтому GRUB-макеты Secure Boot **не поддерживают**: перед установкой выключите его и в прошивке, и в настройках ВМ (иначе неподписанный загрузчик не запустится, а ISO может быть отклонён с «Access denied»). Нужен Secure Boot — берите UKI-макет.
->
-> 💡 **Совет для начинающих:** если не уверены, какой тип прошивки у вас, начните с `Arch UEFI.txt` или `Arch BIOS.txt`. Макеты с LUKS сложнее в восстановлении и требуют запоминания пароля.
 
 Во всех макетах корень — Btrfs с подтомами `@`, `@home`, `@log`, `@pkg` (в `BTRFS LUKS2 UKI` с `luks-v1.5` добавлен пятый подтом `@swap` — вне снимков snapper), ядро — `linux-lts`, снимки — `snapper` + `snap-pac` + `btrfs-assistant`.
 
@@ -161,7 +153,6 @@ git clone https://github.com/rubleiura/arch-ru && cd arch-ru
 | `bgrt` | `spinner`, `arch-glow` | Тема plymouth | Список тем: `plymouth-set-default-theme -l` |
 | `4G` | `8G`, `16G` | Размер swap-раздела/тома/файла | Во всех шести макетах (в UKI-ветке — с `v4.6` / `luks-v1.5`; в `BTRFS LUKS2 UKI` — размер swap-ФАЙЛА, БЛОК 7C). Для гибернации — не меньше объёма RAM |
 | `Grub Arch Linux` | `Grub` | `--bootloader-id` GRUB | **Только UEFI-редакции GRUB-ветки** (имя записи в меню прошивки) |
-| `cryptroot` | `crypt` | Имя LUKS-контейнера | **Только `BTRFS LUKS2 UKI SecureBoot UEFI.txt`** |
 
 **Опции монтирования Btrfs из `БЛОКА 3`** (подставьте вместо токена `defaults`):
 
@@ -216,36 +207,8 @@ git clone https://github.com/rubleiura/arch-ru && cd arch-ru
 | 1️⃣5️⃣ | `[CHROOT] БЛОК 15` | chroot | Гостевые дополнения VirtualBox (только если установка в ВМ) |
 | 1️⃣6️⃣ | `[CHROOT] БЛОК 16` | chroot | Окружение рабочего стола; в конце — `exit` из chroot |
 | 🏁 | `[LIVE] БЛОК 17` | Live-среда | Удаление ключей SSH live-сессии, `swapoff`, размонтирование, `poweroff` |
-| ✅ | `[SYSTEM] БЛОК 18` | Уже в системе | После первой успешной загрузки: диагностика systemd, включение тихой загрузки, первое `pacman -Syu`, проверка снимков, подтомов, таймеров, nftables и swap |
 
-### 🅱️ UKI-ветка (`BTRFS UKI Secure Boot UEFI.txt`, `BTRFS LUKS2 UKI SecureBoot UEFI.txt`)
-
-Блоки `0`–`6`, `8`–`11`, `13`–`16` — те же по назначению. Отличия:
-
-| Блок | Где выполняется | Что делает |
-|:---|:---|:---|
-| `[LIVE] БЛОК 7` (+ `7A`) | Live-среда | Форматирование ESP, подтома Btrfs, монтирование, `mkswap` + `swapon` на `sda3` (до `genfstab` — swap попадёт в fstab автоматически). В шифрованной редакции — `7A` открытие контейнера, `7B` Btrfs и подтом `@swap` внутри контейнера, `7C` монтирование и swap-ФАЙЛ (`btrfs filesystem mkswapfile` + `swapon` до `genfstab`) |
-| `[CHROOT] БЛОК 12` | chroot | `linux-lts`, **systemd-boot** (`bootctl install`), сборка **UKI** через `systemd-ukify`, `/etc/kernel/cmdline` как единственный источник параметров ядра (гибернация: `resume=UUID=<sda3>` в незашифрованной редакции; `resume=/dev/mapper/cryptroot` + `resume_offset=<offset файла>` в шифрованной), пресет mkinitcpio с `default_uki=`, plymouth |
-| `[CHROOT] БЛОК 13A` | chroot | Снимки Btrfs в меню systemd-boot (замена grub-btrfs) |
-| `[СИСТЕМА] БЛОК 13B` | Уже в системе | Возврат дерева снимков после отката через btrfs-assistant |
-| `[CHROOT] БЛОК 17` | chroot | 🔐 **Активация Secure Boot:** финальная пересборка → `sbctl create-keys` → `sbctl enroll-keys -m` → подписи |
-| `[LIVE] БЛОК 18` | Live-среда | Завершение установки: очистка ключей live-сессии, размонтирование, выключение |
-| `[LIVE-ISO] БЛОК 19` | Live-среда | 🚑 Аварийное восстановление — **есть только в шифрованной редакции и при установке ПРОПУСКАЕТСЯ** |
-| `[СИСТЕМА] БЛОК 20` | Уже в системе | После первой успешной загрузки: диагностика (включая `ПРОВЕРКУ 4/6` — swap и готовность к гибернации), тихая загрузка, `luksHeaderBackup` на внешний носитель (обязательно в шифрованной редакции), проверка снимков и меню |
-
-> 📌 В UKI-ветке нумерация сознательно оставлена «с дырой»: за `БЛОКОМ 18` идёт `БЛОК 20`, а `БЛОК 19` — аварийный.
-
-💡 **Совет по копированию:** Копируйте команды целиком блоками. Дожидайтесь завершения каждого блока перед переходом к следующему. Блоки с интерактивным финалом (`cryptsetup`, `passwd`) устроены так, что после интерактивной команды в блоке не остаётся исполняемых строк — иначе вставленный хвост ушёл бы в ответ на запрос пароля. Если терминал выдал ошибку — остановитесь, проанализируйте вывод, устраните причину.
-
----
-
-## 🔐 Secure Boot: что важно знать до начала
-
-- **GRUB-макеты Secure Boot не поддерживают** — выключите его в прошивке и в настройках ВМ.
-- **UKI-макеты** настраивают его в `БЛОКЕ 17`: создаются свои ключи (`sbctl create-keys`), записываются в прошивку с сохранением ключей Microsoft (`sbctl enroll-keys -m` — нужны для подписанного ROM видеокарты, дуал-бута и обновления прошивки), затем подписываются все загрузочные файлы.
-- **Порядок критичен:** сначала все пересборки (`mkinitcpio -P`), и только потом подписи. Пересоберёте UKI после подписи — файл станет неподписанным и система с включённым Secure Boot не загрузится. После любой пересборки: `sudo sbctl sign-all && sudo sbctl verify`.
-- Если `sbctl enroll-keys` отвечает «Access denied» — зайдите в прошивку и очистите ключи Secure Boot (режим Setup), затем повторите.
-- В VirtualBox отдельную галочку дёргать не нужно: пока в UEFI-хранилище нет PK, прошивка в Setup Mode; после записи PK Secure Boot включится сам при следующей загрузке.
+#💡 **Совет по копированию:** Копируйте команды целиком блоками. Дожидайтесь завершения каждого блока перед переходом к следующему. Блоки с интерактивным финалом (`cryptsetup`, `passwd`) устроены так, что после интерактивной команды в блоке не остаётся исполняемых строк — иначе вставленный хвост ушёл бы в ответ на запрос пароля. Если терминал выдал ошибку — остановитесь, проанализируйте вывод, устраните причину.
 
 ---
 
@@ -294,22 +257,6 @@ git clone https://github.com/rubleiura/arch-ru && cd arch-ru
 
 ---
 
-## 🆘 Отладка
-
-| Симптом | Вероятная причина | Решение |
-|:---|:---|:---|
-| Чёрный экран / зависание при загрузке | Не собран initramfs или параметры ядра не дошли | `БЛОК 12`: `mkinitcpio -P`; GRUB-ветка — `grub-mkconfig -o /boot/grub/grub.cfg`; UKI-ветка — проверить `/etc/kernel/cmdline` и пересобрать UKI. Первая загрузка намеренно идёт без `quiet splash` |
-| Не открывается LUKS при загрузке | Неверные параметры ядра или состав хуков | GRUB-ветка: `rd.luks.name=<UUID>=cryptlvm rd.luks.options=discard` и хуки `… block sd-encrypt lvm2 resume …`. `rd.lvm.lv=…` — синтаксис dracut, в Arch с systemd-инитрамфсом не используется |
-| GRUB не видит систему | Ошибка в `--efi-directory` или нет раздела BIOS Boot | UEFI: `grub-install --target=x86_64-efi --efi-directory=/boot`. BIOS: обязателен раздел `ef02` |
-| `Access denied` при включённом Secure Boot | UKI/ядро не подписаны после пересборки | Только UKI-макеты: `sudo sbctl sign-all && sudo sbctl verify`. В GRUB-макетах Secure Boot не настраивается — выключите его |
-| В меню нет пунктов снимков Btrfs | Не работает интеграция снимков | GRUB-ветка: `systemctl status grub-btrfsd`, настройки в `/etc/default/grub-btrfs/config`. UKI-ветка: `БЛОК 13A`, а после отката — `БЛОК 13B` |
-| Не появляется заставка plymouth | Нет `plymouthd.conf` или initramfs собран раньше него | Файл `/etc/plymouth/plymouthd.conf` (`Theme=…`, `ShowDelay=0`) создаётся **до** `mkinitcpio -P`; в VirtualBox нет таблицы BGRT — будет только анимация, это норма |
-| `unrecognized filesystem` при монтировании | Ошибка в `/etc/fstab` | Используйте `genfstab -U /mnt`; для Btrfs должно быть `subvol=@` |
-| Wayland не работает (NVIDIA) | Отключён KMS | `nvidia-drm.modeset=1` (GRUB: в `/etc/default/grub`; UKI: в `/etc/kernel/cmdline`) + пересборка initramfs/UKI |
-| Система ушла в emergency mode (LUKS2 + UKI) | Повреждён заголовок LUKS или сменились UUID | `БЛОК 19` аварийного восстановления с live-ISO; при наличии копии заголовка — `cryptsetup luksHeaderRestore` |
-| Гибернация не работает: вместо пробуждения — обычная загрузка | `resume=…` не совпадает со swap (у LUKS2 UKI ещё и `resume_offset=` устарел — файл пересоздавали); либо swap меньше объёма RAM | `swapon --show`; `sudo cat /sys/power/resume` (у LUKS2 UKI также `sudo cat /sys/power/resume_offset`). GRUB-ветка: правка `/etc/default/grub` + `grub-mkconfig`; UKI-ветка: правка `/etc/kernel/cmdline` + `mkinitcpio -P` + `sbctl sign-all`; LUKS2 UKI: offset пересчитать через `btrfs inspect-internal map-swapfile -r /swap/swapfile` |
-| При пробуждении из гибернации в VirtualBox — чёрный экран | Виртуальный дисплей ВМ плохо восстанавливается после S4 | Сначала проверьте, жива ли ВМ: `ping`/`ssh` с хоста. Затем: отключить 3D-ускорение, Video Memory 128 МБ, тестировать `systemctl hibernate` из TTY; эталонная проверка гибернации — реальное железо |
-
 ### 📚 Путь самостоятельного изучения
 Установка Arch Linux — это не финиш, а старт. Чтобы превратить этот проект в полноценный образовательный опыт:
 1. 📖 Читайте [Arch Wiki](https://wiki.archlinux.org/) — это эталонный источник знаний.
@@ -328,8 +275,6 @@ git clone https://github.com/rubleiura/arch-ru && cd arch-ru
  ├── 📄 Arch BIOS.txt                            # Базовая BIOS-установка: Btrfs + GRUB
  ├── 📄 BTRFS LVM LUKS UEFI.txt                # UEFI + LUKS2 + LVM + GRUB
  ├── 📄 BTRFS LVM LUKS BIOS.txt                # BIOS + LUKS2 + LVM + GRUB (отдельный /boot)
- ├── 📄 BTRFS UKI Secure Boot UEFI.txt          # UEFI + systemd-boot/UKI + Secure Boot (без GRUB)
- ├── 📄 BTRFS LUKS2 UKI SecureBoot UEFI.txt     # то же + шифрованный корень LUKS2 (без LVM)
  └── 📄 POST-INSTALL Arch Linux.txt # Пост-установочный чек-лист
 ```
 
