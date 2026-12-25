@@ -1613,40 +1613,40 @@ exit
 
 
 #################################################################
- 	# 🌐 ВАРИАНТ: GNOME
- 	#################################################################
- 	# 🧹 Очистка экрана терминала
- 	clear
- 	# gnome
- 	pacman -S --noconfirm baobab gdm gnome-backgrounds gnome-calculator gnome-calendar gnome-characters gnome-clocks gnome-color-manager gnome-connections gnome-console gnome-control-center gnome-disk-utility gnome-font-viewer gnome-keyring gnome-logs gnome-menus gnome-remote-desktop gnome-session gnome-settings-daemon gnome-shell gnome-software gnome-system-monitor gnome-text-editor gnome-user-docs gnome-user-share grilo-plugins gst-thumbnailers loupe malcontent nautilus orca papers rygel tecla xdg-desktop-portal-gnome xdg-user-dirs-gtk yelp
- 	# gnome-circle
- 	pacman -S --noconfirm amberol bazaar dialect impression
- 	# gnome-extra
- 	pacman -S --noconfirm dconf-editor file-roller gnome-tweaks
- 	# 📦 Установка утилит
- 	pacman -S --noconfirm gnome-themes-extra gnome-shell-extensions gnome-extensions-app
- 	# 📦 PackageKit (GTK), порталы и поддержка Wayland
- 	pacman -S --noconfirm packagekit gnome-packagekit xdg-desktop-portal xdg-desktop-portal-gnome
- 	# 📦 GVFS для монтирования устройств и сетевых дисков
- 	pacman -S --noconfirm gvfs gvfs-afc gvfs-dnssd gvfs-goa gvfs-gphoto2 gvfs-mtp gvfs-nfs gvfs-onedrive gvfs-smb gvfs-wsdd
- 	# 📦 Кодеки
- 	pacman -S --noconfirm ffmpegthumbnailer poppler-glib
- 	# 📦 Дисплейный менеджер GDM
- 	systemctl enable gdm.service
- 	# 📋 Скрытие пользователя root в GDM
- 	echo "[User]" > /var/lib/AccountsService/users/root
- 	echo "SystemAccount=true" >> /var/lib/AccountsService/users/root
- 	# 📋 Обновление конфигурации
- 	grub-mkconfig -o /boot/grub/grub.cfg
- 	mkinitcpio -P
- 	# 🧹 Очистка экрана терминала
- 	clear
- 	echo "${CG}╔══════════════════════════════════════════════════════════════════════════╗${CN}"
-	echo "${CG}║${TG} БЛОК 16 ЗАВЕРШЁН — GNOME УСТАНОВЛЕНА                                     ${CN}${CG}║${CN}"
-	echo "${CG}╚══════════════════════════════════════════════════════════════════════════╝${CN}"
-	# 🚪 Выход из chroot
-	exit
-	#################################################################
+# 🌐 ВАРИАНТ: GNOME
+#################################################################
+# 🧹 Очистка экрана терминала
+clear
+# gnome
+pacman -S --noconfirm baobab gdm gnome-backgrounds gnome-calculator gnome-calendar gnome-characters gnome-clocks gnome-color-manager gnome-connections gnome-console gnome-control-center gnome-disk-utility gnome-font-viewer gnome-keyring gnome-logs gnome-menus gnome-remote-desktop gnome-session gnome-settings-daemon gnome-shell gnome-software gnome-system-monitor gnome-text-editor gnome-user-docs gnome-user-share grilo-plugins gst-thumbnailers loupe malcontent nautilus orca papers rygel tecla xdg-desktop-portal-gnome xdg-user-dirs-gtk yelp
+# gnome-circle
+pacman -S --noconfirm amberol bazaar dialect impression
+# gnome-extra
+pacman -S --noconfirm dconf-editor file-roller gnome-tweaks
+# 📦 Установка утилит
+pacman -S --noconfirm gnome-themes-extra gnome-shell-extensions gnome-extensions-app
+# 📦 PackageKit (GTK), порталы и поддержка Wayland
+pacman -S --noconfirm packagekit gnome-packagekit xdg-desktop-portal xdg-desktop-portal-gnome
+# 📦 GVFS для монтирования устройств и сетевых дисков
+pacman -S --noconfirm gvfs gvfs-afc gvfs-dnssd gvfs-goa gvfs-gphoto2 gvfs-mtp gvfs-nfs gvfs-onedrive gvfs-smb gvfs-wsdd
+# 📦 Кодеки
+pacman -S --noconfirm ffmpegthumbnailer poppler-glib
+# 📦 Дисплейный менеджер GDM
+systemctl enable gdm.service
+# 📋 Скрытие пользователя root в GDM
+echo "[User]" > /var/lib/AccountsService/users/root
+echo "SystemAccount=true" >> /var/lib/AccountsService/users/root
+# 📋 Обновление конфигурации
+grub-mkconfig -o /boot/grub/grub.cfg
+mkinitcpio -P
+# 🧹 Очистка экрана терминала
+clear
+echo "${CG}╔══════════════════════════════════════════════════════════════════════════╗${CN}"
+echo "${CG}║${TG} БЛОК 16 ЗАВЕРШЁН — GNOME УСТАНОВЛЕНА                                     ${CN}${CG}║${CN}"
+echo "${CG}╚══════════════════════════════════════════════════════════════════════════╝${CN}"
+# 🚪 Выход из chroot
+exit
+#################################################################
 
 
 #################################################################
