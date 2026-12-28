@@ -1433,7 +1433,7 @@ pacman -S --noconfirm baobab gdm gnome-backgrounds gnome-calculator gnome-calend
 # gnome-extra
 pacman -S --noconfirm dconf-editor file-roller gnome-tweaks
 # 📦 Установка утилит
-pacman -S --noconfirm gnome-themes-extra gnome-shell-extensions gnome-extensions-app
+pacman -S --noconfirm gnome-themes-extra gnome-shell-extensions gnome-extensions-app gnome-browser-connector
 # 📦 PackageKit (GTK), порталы и поддержка Wayland
 pacman -S --noconfirm packagekit gnome-packagekit xdg-desktop-portal xdg-desktop-portal-gnome
 # 📦 GVFS для монтирования устройств и сетевых дисков
